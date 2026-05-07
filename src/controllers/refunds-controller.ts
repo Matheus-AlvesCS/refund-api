@@ -97,4 +97,26 @@ export class RefundsController {
       },
     })
   }
+
+  async show(request: Request, response: Response) {
+    const paramsSchema = z.object({
+      id: z.uuid(),
+    })
+
+    const { id } = paramsSchema.parse(request.params)
+
+    const refund = await prisma.refund.findUnique({
+      where: { id },
+      include: { user: { omit: { password: true } } },
+    })
+
+    if (
+      refund?.userId !== request.user?.user_id &&
+      request.user?.role !== "manager"
+    ) {
+      throw new AppError("Unauthorized to view this refund", 401)
+    }
+
+    return response.json(refund)
+  }
 }
