@@ -40,4 +40,61 @@ export class RefundsController {
 
     return response.status(201).json({ refund })
   }
+
+  async index(request: Request, response: Response) {
+    const querySchema = z.object({
+      name: z.string().optional().default(""),
+      page: z.coerce.number().optional().default(1),
+      perPage: z.coerce.number().optional().default(10),
+    })
+
+    const { name, page, perPage } = querySchema.parse(request.query)
+
+    const skip = (page - 1) * perPage
+
+    const allRefunds = await prisma.refund.findMany({
+      skip,
+      take: perPage,
+      where: {
+        user: {
+          name: {
+            contains: name.trim(),
+          },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+      omit: {
+        userId: true,
+      },
+      include: {
+        user: {
+          omit: {
+            password: true,
+          },
+        },
+      },
+    })
+
+    const totalRecords = await prisma.refund.count({
+      where: {
+        user: {
+          name: {
+            contains: name.trim(),
+          },
+        },
+      },
+    })
+
+    const totalPages = Math.ceil(totalRecords / perPage)
+
+    return response.json({
+      allRefunds,
+      pagination: {
+        page,
+        perPage,
+        totalRecords,
+        totalPages: totalPages > 0 ? totalPages : 1,
+      },
+    })
+  }
 }
