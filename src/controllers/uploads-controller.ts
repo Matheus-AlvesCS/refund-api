@@ -1,8 +1,12 @@
 import type { Request, Response } from "express"
 
-import z from "zod"
+import z, { ZodError } from "zod"
+
+import { DiskStorage } from "../providers/disk-storage"
 
 import uploadConfig from "../configs/upload-config"
+
+const diskStorage = new DiskStorage()
 
 export class UploadsController {
   async create(request: Request, response: Response) {
@@ -26,9 +30,16 @@ export class UploadsController {
         .loose()
 
       const file = fileSchema.parse(request.file)
+      const filename = await diskStorage.saveFile(file.filename)
 
-      return response.json(file)
+      return response.json({ filename })
     } catch (error) {
+      if (error instanceof ZodError) {
+        if (request.file) {
+          await diskStorage.deleteFile(request.file.filename, "tmp")
+        }
+      }
+
       throw error
     }
   }
