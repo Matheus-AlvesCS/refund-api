@@ -9,7 +9,7 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
 const TMP_FOLDER = path.resolve(__dirname, "..", "..", "tmp")
-const UPLOAD_FOLDER = path.resolve(TMP_FOLDER, "uploads")
+const UPLOADS_FOLDER = path.resolve(TMP_FOLDER, "uploads")
 
 const MAX_SIZE_MB = 3
 const MAX_FILE_SIZE = 1024 * 1024 * MAX_SIZE_MB
@@ -30,7 +30,7 @@ const MULTER = {
 
 export default {
   TMP_FOLDER,
-  UPLOAD_FOLDER,
+  UPLOADS_FOLDER,
   MAX_SIZE_MB,
   MAX_FILE_SIZE,
   ACCEPTED_IMAGE_TYPES,
