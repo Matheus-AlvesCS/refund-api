@@ -1,12 +1,14 @@
 import multer from "multer"
+
 import { fileURLToPath } from "node:url"
 import path from "node:path"
+
 import crypto from "node:crypto"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
-const TMP_FOLDER = path.resolve(__dirname, "", "", "tmp")
+const TMP_FOLDER = path.resolve(__dirname, "..", "..", "tmp")
 const UPLOAD_FOLDER = path.resolve(TMP_FOLDER, "uploads")
 
 const MAX_SIZE_MB = 3
